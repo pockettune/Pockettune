@@ -1,0 +1,7 @@
+# プロモーション動画の大きなファイル（必要なものは別の場所に保管する）
+promo/**/clips/
+promo/**/final/
+*.mp4
+*.mov
+*.blend1
+.env

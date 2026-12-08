@@ -37,3 +37,10 @@
 - [ ] 「よくあるご質問」：オーダーメイドの Q3 が2つある（番号を振り直す）
 - [ ] 「よくあるご質問」の価格表：Pocket Tag のサイズ「3.3mm×3.3mm」「4.5mm×4.5mm」は cm の誤りと思われる
 - [ ] 「よくあるご質問」の価格表：Pocket Tag の 10〜49個の単価（¥1,100）が、特商法表記の通常価格「¥1,100〜」と同じで、ロット割引になっていないように見える（意図どおりか確認）
+
+## プロモーション動画の仕組み
+
+- [ ] PC に Blender MCP をセットアップする（`docs/promo-video-setup.md`）
+- [ ] Seedance を使うサービスを決める（BytePlus ModelArk、または fal.ai などの代理サービス）
+- [ ] API キーを用意し、生成スクリプトを `promo-video` スキルに追加する
+- [ ] Pocket Tune・Pocket Tag の実物の寸法を測り、`blender-product-model` スキルに書く
