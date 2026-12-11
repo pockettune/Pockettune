@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1250" viewBox="0 0 1800 1250" font-family="IPAPGothic">
+<rect width="1800" height="1250" fill="#F7FAFD"/><rect x="20" y="20" width="1760" height="1210" fill="none" stroke="#1F3A5F" stroke-width="3"/>
+<text x="44.0" y="70.0" font-size="32" text-anchor="start" font-weight="bold" fill="#1F3A5F">ポケット住人（仮） 設計図 v2　一体成形・球の顔</text>
+<text x="44.0" y="100.0" font-size="15" text-anchor="start" font-weight="normal" fill="#7F8C8D">単位：mm ／ 取り外せる部品なし（1回の印刷で完成） ／ 3D データ：cad/pocket_residents_v2.scad ／ 2026-12-11</text>
+<text x="70.0" y="150.0" font-size="20" text-anchor="start" font-weight="bold" fill="#1F3A5F">① 正面図 縮尺 9:1</text>
+<polygon points="195.0,606.0 195.0,390.0 465.0,390.0 465.0,606.0 330.0,660.0" stroke="#1F3A5F" stroke-width="1.6" fill="#DCE8F5"/>
+<polygon points="214.8,595.2 214.8,409.8 445.2,409.8 445.2,595.2 330.0,636.6" stroke="#1F3A5F" stroke-width="1" fill="none" stroke-dasharray="6 4"/>
+<circle cx="181.5" cy="376.5" r="31.5" stroke="#1F3A5F" stroke-width="1.6" fill="#DCE8F5"/>
+<circle cx="181.5" cy="376.5" r="15.8" stroke="#1F3A5F" stroke-width="1.6" fill="#F7FAFD"/>
+<circle cx="330.0" cy="543.0" r="92.2" stroke="#7F8C8D" stroke-width="1.4" fill="none" stroke-dasharray="8 5"/>
+<text x="330.0" y="548.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#7F8C8D">NFC（内部）</text>
+<rect x="258.0" y="345.0" width="144.0" height="45.0" stroke="#1F3A5F" stroke-width="1.6" fill="#EEEEEE"/>
+<circle cx="330.0" cy="282.0" r="81.0" stroke="#1F3A5F" stroke-width="1.6" fill="#FBE9DD"/>
+<path d="M255.4,250.5 A81,81 0 0 1 404.6,250.5 Z" fill="#C9B3A3" stroke="#1F3A5F" stroke-width="1.6"/>
+<circle cx="299.4" cy="273.0" r="14.4" stroke="#1F3A5F" stroke-width="1.6" fill="#2A2230"/>
+<circle cx="360.6" cy="273.0" r="14.4" stroke="#1F3A5F" stroke-width="1.6" fill="#2A2230"/>
+<path d="M312.3,314.2 L313.6,315.8 L315.0,317.3 L316.6,318.7 L318.2,319.9 L320.0,321.0 L321.9,321.8 L323.9,322.5 L325.9,323.0 L327.9,323.3 L330.0,323.4 L332.1,323.3 L334.1,323.0 L336.1,322.5 L338.1,321.8 L340.0,321.0 L341.8,319.9 L343.4,318.7 L345.0,317.3 L346.4,315.8 L347.7,314.2" stroke="#2A2230" stroke-width="12.6" fill="none" stroke-linecap="round"/>
+<circle cx="271.5" cy="390.0" r="22.5" stroke="#1F3A5F" stroke-width="1.6" fill="#FBE9DD"/>
+<circle cx="388.5" cy="390.0" r="22.5" stroke="#1F3A5F" stroke-width="1.6" fill="#FBE9DD"/>
+<line x1="330.0" y1="678.0" x2="330.0" y2="183.0" stroke="#9AA9B8" stroke-width="1" stroke-dasharray="14 4 3 4"/>
+<line x1="535.0" y1="660.0" x2="535.0" y2="195.6" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="530.0" y1="660.0" x2="540.0" y2="660.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="530.0" y1="195.6" x2="540.0" y2="195.6" stroke="#C0392B" stroke-width="1.2"/>
+<text x="543.0" y="588.0" font-size="13" text-anchor="start" font-weight="normal" fill="#C0392B">全高 約51.6</text>
+<line x1="495.0" y1="660.0" x2="495.0" y2="390.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="490.0" y1="660.0" x2="500.0" y2="660.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="490.0" y1="390.0" x2="500.0" y2="390.0" stroke="#C0392B" stroke-width="1.2"/>
+<text x="503.0" y="530.0" font-size="13" text-anchor="start" font-weight="normal" fill="#C0392B">30</text>
+<line x1="195.0" y1="700.0" x2="465.0" y2="700.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="195.0" y1="695.0" x2="195.0" y2="705.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="465.0" y1="695.0" x2="465.0" y2="705.0" stroke="#C0392B" stroke-width="1.2"/>
+<text x="330.0" y="720.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#C0392B">30</text>
+<line x1="249.0" y1="177.0" x2="411.0" y2="177.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="249.0" y1="172.0" x2="249.0" y2="182.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="411.0" y1="172.0" x2="411.0" y2="182.0" stroke="#C0392B" stroke-width="1.2"/>
+<text x="330.0" y="169.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#C0392B">頭 φ18</text>
+<line x1="155.0" y1="660.0" x2="155.0" y2="606.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="150.0" y1="660.0" x2="160.0" y2="660.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="150.0" y1="606.0" x2="160.0" y2="606.0" stroke="#C0392B" stroke-width="1.2"/>
+<text x="147.0" y="638.0" font-size="13" text-anchor="end" font-weight="normal" fill="#C0392B">6</text>
+<text x="44.0" y="336.5" font-size="13" text-anchor="start" font-weight="normal" fill="#C0392B">キーリング穴 φ3.5</text>
+<text x="545.0" y="269.0" font-size="13" text-anchor="start" font-weight="normal" fill="#C0392B">目：球 φ3.2（中心間 6.8）</text>
+<text x="545.0" y="319.8" font-size="13" text-anchor="start" font-weight="normal" fill="#C0392B">口：球 φ1.4 を弧状につなぐ</text>
+<text x="545.0" y="230.5" font-size="13" text-anchor="start" font-weight="normal" fill="#C0392B">髪：前髪の下端から上</text>
+<text x="545.0" y="418.0" font-size="13" text-anchor="start" font-weight="normal" fill="#C0392B">手：球 φ5（縁をつかむ）</text>
+<text x="700.0" y="150.0" font-size="20" text-anchor="start" font-weight="bold" fill="#1F3A5F">② 断面図 A-A（中心で縦に切断） 縮尺 9:1</text>
+<rect x="780.0" y="390.0" width="63.0" height="270.0" stroke="#1F3A5F" stroke-width="1.6" fill="#DCE8F5"/>
+<rect x="798.0" y="450.8" width="7.2" height="184.5" stroke="#1F3A5F" stroke-width="1.4" fill="#7BD3A0"/>
+<rect x="780.0" y="345.0" width="54.0" height="49.5" stroke="#1F3A5F" stroke-width="1.6" fill="#EEEEEE"/>
+<polygon points="780.0,363.0 807.0,363.0 823.1,360.3 829.6,357.6 834.5,354.9 838.4,352.2 841.8,349.5 844.8,346.8 847.4,344.1 849.8,341.4 852.0,338.7 854.0,336.0 855.8,333.3 857.4,330.6 858.9,327.9 860.3,325.2 861.6,322.5 862.7,319.8 863.8,317.1 864.7,314.4 865.6,311.7 866.4,309.0 867.1,306.3 867.7,303.6 868.3,300.9 868.7,298.2 869.1,295.5 869.4,292.8 869.7,290.1 869.9,287.4 870.0,284.7 870.0,282.0 870.0,279.3 869.9,276.6 869.7,273.9 869.4,271.2 869.1,268.5 868.7,265.8 868.3,263.1 867.7,260.4 867.1,257.7 866.4,255.0 865.6,252.3 864.7,249.6 863.8,246.9 862.7,244.2 861.6,241.5 860.3,238.8 858.9,236.1 857.4,233.4 855.8,230.7 854.0,228.0 852.0,225.3 849.8,222.6 847.4,219.9 844.8,217.2 841.8,214.5 838.4,211.8 834.5,209.1 829.6,206.4 823.1,203.7 807.0,201.0 780.0,201.0" stroke="#1F3A5F" stroke-width="1.6" fill="#FBE9DD"/>
+<polygon points="780.0,250.5 870.4,250.5 869.8,248.7 869.2,246.8 868.4,245.0 867.7,243.2 866.9,241.4 866.0,239.5 865.1,237.7 864.2,235.9 863.2,234.0 862.1,232.2 860.9,230.4 859.7,228.5 858.4,226.7 857.1,224.9 855.6,223.0 854.0,221.2 852.4,219.4 850.6,217.6 848.6,215.7 846.5,213.9 844.2,212.1 841.6,210.2 838.7,208.4 835.4,206.6 831.3,204.8 826.0,202.9 815.4,201.1 812.4,199.3 812.4,197.4 812.4,195.6 780.0,195.6" stroke="#1F3A5F" stroke-width="1.6" fill="#C9B3A3"/>
+<circle cx="859.3" cy="323.4" r="6.3" stroke="#1F3A5F" stroke-width="1.6" fill="#2A2230"/>
+<circle cx="838.5" cy="390.0" r="22.5" stroke="#7F8C8D" stroke-width="1.2" fill="none" stroke-dasharray="5 4"/>
+<text x="867.0" y="394.0" font-size="12" text-anchor="start" font-weight="normal" fill="#7F8C8D">手（奥側）</text>
+<line x1="780.0" y1="690.0" x2="843.0" y2="690.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="780.0" y1="685.0" x2="780.0" y2="695.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="843.0" y1="685.0" x2="843.0" y2="695.0" stroke="#C0392B" stroke-width="1.2"/>
+<text x="811.5" y="710.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#C0392B">ポケット 7</text>
+<line x1="780.0" y1="181.6" x2="875.4" y2="181.6" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="780.0" y1="176.6" x2="780.0" y2="186.6" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="875.4" y1="176.6" x2="875.4" y2="186.6" stroke="#C0392B" stroke-width="1.2"/>
+<text x="827.7" y="173.6" font-size="13" text-anchor="middle" font-weight="normal" fill="#C0392B">最大の厚み 約10.6</text>
+<line x1="730.0" y1="660.0" x2="843.0" y2="660.0" stroke="#9AA9B8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="770.0" y="665.0" font-size="12" text-anchor="end" font-weight="normal" fill="#7F8C8D">背面（印刷時の下側）</text>
+<text x="764.0" y="548.0" font-size="13" text-anchor="end" font-weight="normal" fill="#C0392B">NFC 穴 φ20.5×0.8</text>
+<text x="764.0" y="566.0" font-size="13" text-anchor="end" font-weight="normal" fill="#C0392B">底面 Z=2.0 → 上面 Z=2.8</text>
+<text x="886.0" y="287.0" font-size="13" text-anchor="start" font-weight="normal" fill="#C0392B">頭：前に膨らむ楕円体</text>
+<text x="886.0" y="305.0" font-size="13" text-anchor="start" font-weight="normal" fill="#C0392B">（前面 Z=10、背面は平ら）</text>
+<text x="886.0" y="335.4" font-size="13" text-anchor="start" font-weight="normal" fill="#C0392B">口の球</text>
+<text x="70.0" y="790.0" font-size="20" text-anchor="start" font-weight="bold" fill="#1F3A5F">③ 顔の立体の詳細 縮尺 20:1</text>
+<rect x="70" y="810" width="900" height="230" rx="10" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="1.5"/>
+<path d="M120,960 Q230,920 340,960" stroke="#1F3A5F" stroke-width="2" fill="none" stroke-linecap="round"/>
+<text x="348.0" y="954.0" font-size="12" text-anchor="start" font-weight="normal" fill="#7F8C8D">頭の表面</text>
+<circle cx="230.0" cy="934.0" r="32.0" stroke="#1F3A5F" stroke-width="1.6" fill="#2A2230"/>
+<line x1="170.0" y1="934.0" x2="290.0" y2="934.0" stroke="#9AA9B8" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="290.0" y1="902.0" x2="290.0" y2="926.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="285.0" y1="902.0" x2="295.0" y2="902.0" stroke="#C0392B" stroke-width="1.2"/>
+<line x1="285.0" y1="926.0" x2="295.0" y2="926.0" stroke="#C0392B" stroke-width="1.2"/>
+<text x="300.0" y="902.0" font-size="12" text-anchor="start" font-weight="normal" fill="#C0392B">出っ張り 1.2</text>
+<text x="230.0" y="1000.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1F3A5F">目：球 φ3.2 を 0.4 沈めて配置</text>
+<circle cx="600.7" cy="947.5" r="14.0" stroke="#2A2230" stroke-width="1" fill="#2A2230"/>
+<circle cx="608.4" cy="956.1" r="14.0" stroke="#2A2230" stroke-width="1" fill="#2A2230"/>
+<circle cx="617.8" cy="962.6" r="14.0" stroke="#2A2230" stroke-width="1" fill="#2A2230"/>
+<circle cx="628.6" cy="966.6" r="14.0" stroke="#2A2230" stroke-width="1" fill="#2A2230"/>
+<circle cx="640.0" cy="968.0" r="14.0" stroke="#2A2230" stroke-width="1" fill="#2A2230"/>
+<circle cx="651.4" cy="966.6" r="14.0" stroke="#2A2230" stroke-width="1" fill="#2A2230"/>
+<circle cx="662.2" cy="962.6" r="14.0" stroke="#2A2230" stroke-width="1" fill="#2A2230"/>
+<circle cx="671.6" cy="956.1" r="14.0" stroke="#2A2230" stroke-width="1" fill="#2A2230"/>
+<circle cx="679.3" cy="947.5" r="14.0" stroke="#2A2230" stroke-width="1" fill="#2A2230"/>
+<text x="640.0" y="1000.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1F3A5F">口：φ1.4 の球 9 個を半径 2.4 の弧に沿ってつなぐ</text>
+<text x="90.0" y="1065.0" font-size="13" text-anchor="start" font-weight="normal" fill="#7F8C8D">顔は頭と一体。外れる部品はないので、紛失・飲み込みの心配が減る。</text>
+<text x="70.0" y="1110.0" font-size="17" text-anchor="start" font-weight="bold" fill="#1F3A5F">色ごとの部品（Bambu Studio で 1 つの物体として読み込み、部品ごとに色を割り当てる）</text>
+<text x="70.0" y="1140.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">pocket.stl：ポケット（服の色）</text>
+<text x="400.0" y="1140.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">shirt.stl：胴（シャツの色）</text>
+<text x="730.0" y="1140.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">skin.stl：頭と手（肌色）</text>
+<text x="70.0" y="1168.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">hair.stl：髪</text>
+<text x="400.0" y="1168.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">face.stl：目と口（黒・こげ茶）</text>
+<rect x="1230" y="130" width="540" height="1090" rx="14" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="1.5"/>
+<text x="1254.0" y="170.0" font-size="19" text-anchor="start" font-weight="bold" fill="#1F3A5F">v1 からの変更点</text>
+<text x="1254.0" y="200.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・顔パーツ・差し込み・髪パーツの穴をなくし、</text>
+<text x="1254.0" y="226.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">  全体を一体成形に（外れる部品なし）</text>
+<text x="1254.0" y="252.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・目と口を球で作り、立体感を出した</text>
+<text x="1254.0" y="278.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・頭を前に膨らむ楕円体に（v1 は平らな円板）</text>
+<text x="1254.0" y="304.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・ポケットと体を 1 回の印刷で作る</text>
+<text x="1254.0" y="354.0" font-size="19" text-anchor="start" font-weight="bold" fill="#1F3A5F">印刷の設定（Bambu Lab P2S＋AMS）</text>
+<text x="1254.0" y="384.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・ノズル 0.4mm、積層 0.2mm、素材 PLA</text>
+<text x="1254.0" y="410.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・背面を下に平置き。サポートは基本不要</text>
+<text x="1254.0" y="436.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">  （手の外側だけ少し張り出す。様子を見て判断）</text>
+<text x="1254.0" y="462.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・5 色使う。AMS 1 台（4 色）＋外付け 1 色、</text>
+<text x="1254.0" y="488.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">  または胴をポケットと同じ色にして 4 色</text>
+<text x="1254.0" y="514.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・目と口が細かいので、外周の速度を落とす</text>
+<text x="1254.0" y="564.0" font-size="19" text-anchor="start" font-weight="bold" fill="#1F3A5F">NFC の封入手順</text>
+<text x="1254.0" y="594.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">1. 高さ 3.0mm の層の前に一時停止を設定</text>
+<text x="1254.0" y="620.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">2. 止まったら φ20 の NFC シールを穴に置く</text>
+<text x="1254.0" y="646.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">3. 再開してふたをする</text>
+<text x="1254.0" y="672.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">4. 完成後に URL を書き込み、読み取りを確認</text>
+<text x="1254.0" y="722.0" font-size="19" text-anchor="start" font-weight="bold" fill="#1F3A5F">未確定・要確認</text>
+<text x="1254.0" y="752.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・寸法はすべて試作前の仮の値</text>
+<text x="1254.0" y="778.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・目の大きさ・間隔、口の形は試作で調整</text>
+<text x="1254.0" y="804.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・NFC φ20 の読み取り距離</text>
+<text x="1254.0" y="830.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・頭が厚くなった分、NFC との距離は変わらない</text>
+<text x="1254.0" y="856.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">  （NFC はポケット内）</text>
+<text x="1254.0" y="882.0" font-size="14" text-anchor="start" font-weight="normal" fill="#1F3A5F">・系統別の髪・服は、この形をもとに作る</text>
+<text x="1254.0" y="1195.0" font-size="13" text-anchor="start" font-weight="normal" fill="#7F8C8D">※ v2（試作用）。印刷して確かめてから修正する。</text>
+</svg>
