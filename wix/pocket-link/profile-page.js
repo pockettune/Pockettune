@@ -21,13 +21,14 @@ import { toPublicFileUrl } from 'backend/pocketLink.web';
 // 日本語は Google Fonts を使う（サイトの「カスタムコード」で <head> に読み込む。README 参照）
 // Wix の日本語フォントは、あとからコードで入れた文字の分を読み込まないため
 const FONTS = {
-  'default':      '',                                      // エディタで設定したフォントのまま
-  'cookhand':     "'Klee One', 'Zen Kaku Gothic New', sans-serif",   // 手書き風
-  'mincho':       "'Shippori Mincho', serif",              // 明朝
-  'cinemaletter': "'Yusei Magic', sans-serif",             // マーカー手書き風
-  'rodin-l':      "'Zen Kaku Gothic New', sans-serif",     // 細めのゴシック
-  'Aboreto':      "'Aboreto', 'Zen Kaku Gothic New', sans-serif",    // 英字（日本語はゴシックで表示）
+  'default':      '',                                          // エディタで設定したフォントのまま
+  'cookhand':     'Klee One, Zen Kaku Gothic New, sans-serif', // 手書き風
+  'mincho':       'Shippori Mincho, serif',                    // 明朝
+  'cinemaletter': 'Yusei Magic, sans-serif',                   // マーカー手書き風
+  'rodin-l':      'Zen Kaku Gothic New, sans-serif',           // 細めのゴシック
+  'Aboreto':      'Aboreto, Zen Kaku Gothic New, sans-serif',  // 英字（日本語はゴシックで表示）
 };
+// ※ フォント名に引用符（' "）を付けない。Wix が html の中の引用符を書き換えて、指定が無効になることがあるため
 // 以前のデータに入っている値 → 新しい値
 const FONT_ALIASES = {
   'Noto Sans JP': 'default',
