@@ -88,7 +88,7 @@ const MAX_LINKS = 20;   // リンクの最大数
 // ─────────────────────────────────
 let currentLinks = [];   // 編集中のリンク
 let editing = { name: '', bio: '', font: DEFAULT_FONT, color: DEFAULT_COLOR };
-let baseAttrs = { name: '', bio: '' };  // エディタで付けた文字の大きさなど（<p> の class と style）を保つ
+let baseHtml = { name: '', bio: '' };  // エディタで作った文字の html（大きさ・太さなどをそのまま使う）
 
 // ─────────────────────────────────
 // ページ読み込み
@@ -98,8 +98,8 @@ $w.onReady(async function () {
   EDIT_ONLY.forEach(id => { try { $w(id).collapse(); } catch (e) { /* 部品がなければ無視 */ } });
 
   // エディタで設定した文字スタイル（font_X クラス）を覚えておく
-  baseAttrs.name = readPAttrs($w('#displayName').html);
-  baseAttrs.bio  = readPAttrs($w('#bio').html);
+  baseHtml.name = $w('#displayName').html;
+  baseHtml.bio  = $w('#bio').html;
 
   // リピーターは「データを入れる前に」onItemReady を登録する
   $w('#snsRepeater').onItemReady(($item, itemData) => {
@@ -159,8 +159,8 @@ function renderProfile(profile) {
 function renderTexts() {
   const family = FONTS[editing.font];
   const css = (family ? `font-family:${family};` : '') + `color:${editing.color};`;
-  $w('#displayName').html = toHtml(editing.name || '名前未設定', css, baseAttrs.name);
-  $w('#bio').html         = toHtml(editing.bio, css, baseAttrs.bio);
+  $w('#displayName').html = toHtml(editing.name || '名前未設定', css, baseHtml.name);
+  $w('#bio').html         = toHtml(editing.bio, css, baseHtml.bio);
 }
 
 function renderLinks(links) {
@@ -476,18 +476,6 @@ function newKey() {
   return 'k' + Math.random().toString(36).slice(2, 10);
 }
 
-// 最初の <p> の class と style をそのまま取り出す（文字の大きさなどを保つため）
-function readPAttrs(html) {
-  const m = /<p\b([^>]*)>/i.exec(html || '');
-  if (!m) return '';
-  const attrs = [];
-  const cls = /class="([^"]*)"/.exec(m[1]);
-  const sty = /style="([^"]*)"/.exec(m[1]);
-  if (cls) attrs.push(`class="${cls[1]}"`);
-  if (sty) attrs.push(`style="${sty[1]}"`);
-  return attrs.join(' ');
-}
-
 function normalizeFont(v) {
   const f = FONT_ALIASES[v] || v;
   return f in FONTS ? f : DEFAULT_FONT;
@@ -502,8 +490,12 @@ function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 
-function toHtml(text, css, attrs) {
+// エディタで作った html の「外側のタグ」はそのまま使い、中の文字だけを入れ替える。
+// 一番内側に font-family と color の span を足すので、大きさ・太さ・行間などはエディタの設定が残る。
+function toHtml(text, css, template) {
   const body = escapeHtml(text).replace(/\n/g, '<br>');
-  const a = attrs ? ` ${attrs}` : '';
-  return `<p${a}><span style="${css}">${body}</span></p>`;
+  const inner = `<span style="${css}">${body}</span>`;
+  const m = /^(\s*(?:<[a-z][^>]*>\s*)+)[\s\S]*?((?:\s*<\/[a-z0-9]+>)+\s*)$/i.exec(template || '');
+  if (m) return m[1] + inner + m[2];
+  return `<p>${inner}</p>`;
 }
