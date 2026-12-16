@@ -196,15 +196,15 @@ function showEditPanel(profile) {
     $w('#bgPreview').show();
   }
 
-  // ── 画像のアップロード（今までと同じ） ──
-  $w('#iconUpload').onChange(async () => {
+  // 各部分は safe() で囲み、どこか1つが失敗しても他（特にリンク編集）は動くようにする
+  safe('アイコン画像', () => $w('#iconUpload').onChange(async () => {
     try {
       const up = await $w('#iconUpload').uploadFiles();
       if (up.length > 0) $w('#iconImage').src = up[0].fileUrl;
     } catch (e) { console.error('アイコンアップロードエラー:', e); }
-  });
+  }));
 
-  $w('#bgImageUpload').onChange(async () => {
+  safe('背景画像', () => $w('#bgImageUpload').onChange(async () => {
     try {
       const up = await $w('#bgImageUpload').uploadFiles();
       if (up.length > 0) {
@@ -215,37 +215,55 @@ function showEditPanel(profile) {
         $w('#bgPreview').show();
       }
     } catch (e) { console.error('背景画像アップロードエラー:', e); }
-  });
+  }));
 
   // ── 名前・自己紹介・フォントのリアルタイムプレビュー ──
-  $w('#inputName').onInput(() => { editing.name = $w('#inputName').value; renderTexts(); });
-  $w('#inputBio').onInput(()  => { editing.bio  = $w('#inputBio').value;  renderTexts(); });
+  safe('名前・自己紹介', () => {
+    $w('#inputName').onInput(() => { editing.name = $w('#inputName').value; renderTexts(); });
+    $w('#inputBio').onInput(()  => { editing.bio  = $w('#inputBio').value;  renderTexts(); });
+  });
 
-  $w('#fontSelector').onChange(() => {
+  safe('フォント', () => $w('#fontSelector').onChange(() => {
     const f = $w('#fontSelector').value;
     if (f in FONTS) { editing.font = f; renderTexts(); }
-  });
+  }));
 
   // ── 文字色：見本をタップ、または #RRGGBB を入力 ──
-  setupColorSwatches();
-  $w('#inputFontColor').onInput(() => {
+  safe('色見本', () => setupColorSwatches());
+  safe('文字色の入力', () => $w('#inputFontColor').onInput(() => {
     const c = $w('#inputFontColor').value.trim();
     if (isColor(c)) { setColor(c); }
-  });
+  }));
 
   // ── リンクの編集 ──
   currentLinks = parseLinks(profile.snsLinks).map(l => ({ ...l, _key: newKey() }));
-  setupEditRepeater();
-  renderEditRepeater();
+  safe('リンク編集リピーター', () => setupEditRepeater());
+  safe('リンク一覧の表示', () => renderEditRepeater());
 
-  $w('#addSnsBtn').onClick(() => {
+  safe('＋追加ボタン', () => $w('#addSnsBtn').onClick(() => {
     if (currentLinks.length >= MAX_LINKS) return;
     currentLinks.push({ _key: newKey(), kind: 'url', type: 'custom', label: '', url: '', fileName: '' });
     renderEditRepeater();
-  });
+  }));
 
-  $w('#saveMsg').hide();
-  $w('#saveBtn').onClick(() => saveProfile(profile._id));
+  safe('保存ボタン', () => {
+    $w('#saveMsg').hide();
+    $w('#saveBtn').onClick(() => saveProfile(profile._id));
+  });
+}
+
+// 失敗しても止めずに、どこで失敗したかをコンソールに出す
+function safe(step, fn) {
+  try { fn(); }
+  catch (e) { console.error(`[Pocket Link] 「${step}」でエラー:`, e); }
+}
+
+// ラジオボタン：1つ目 = URL、2つ目 = ファイル（選択肢の「値」が何でも動くように、順番で判断する）
+function getKind($item) {
+  return $item('#linkKindRadio').selectedIndex === 1 ? 'file' : 'url';
+}
+function setKind($item, kind) {
+  $item('#linkKindRadio').selectedIndex = kind === 'file' ? 1 : 0;
 }
 
 // ── 色見本 ──
@@ -278,24 +296,34 @@ function setupEditRepeater() {
     const key = itemData._id;
     const link = () => currentLinks.find(l => l._key === key);
     const l = link();
+    if (!l) return;
 
-    $item('#linkLabelInput').value  = l.label || '';
-    $item('#linkLabelInput').placeholder = l.kind === 'file'
-      ? 'ボタンに表示するファイル名'
-      : `表示名（空なら「${displayLabel({ ...l, label: '' })}」）`;
-    $item('#linkKindRadio').value   = l.kind === 'file' ? 'file' : 'url';
-    $item('#snsUrlInput').value     = l.kind === 'file' ? '' : (l.url || '');
-    $item('#fileNameText').text     = l.kind === 'file' && l.fileName ? `📎 ${l.fileName}` : 'ファイル未選択';
-    showKind($item, l.kind === 'file' ? 'file' : 'url');
+    // 削除ボタンを最初に登録する（ほかでエラーが出ても削除はできるように）
+    $item('#deleteSnsBtn').onClick(() => {
+      currentLinks = currentLinks.filter(x => x._key !== key);
+      renderEditRepeater();
+    });
 
+    safe('リンク行の表示', () => {
+      $item('#linkLabelInput').value  = l.label || '';
+      $item('#linkLabelInput').placeholder = l.kind === 'file'
+        ? 'ボタンに表示するファイル名'
+        : `表示名（空なら「${displayLabel({ ...l, label: '' })}」）`;
+      setKind($item, l.kind === 'file' ? 'file' : 'url');
+      $item('#snsUrlInput').value     = l.kind === 'file' ? '' : (l.url || '');
+      $item('#fileNameText').text     = l.kind === 'file' && l.fileName ? `📎 ${l.fileName}` : 'ファイル未選択';
+      showKind($item, l.kind === 'file' ? 'file' : 'url');
+    });
 
     $item('#linkLabelInput').onInput(() => {
-      link().label = String($item('#linkLabelInput').value || '').substring(0, MAX_LABEL);
+      const cur = link();
+      if (cur) cur.label = String($item('#linkLabelInput').value || '').substring(0, MAX_LABEL);
     });
 
     $item('#linkKindRadio').onChange(() => {
-      const kind = $item('#linkKindRadio').value;
+      const kind = getKind($item);
       const cur = link();
+      if (!cur) return;
       cur.kind = kind;
       cur.url = '';
       cur.fileName = '';
@@ -309,6 +337,7 @@ function setupEditRepeater() {
 
     $item('#snsUrlInput').onInput(() => {
       const cur = link();
+      if (!cur) return;
       cur.url = $item('#snsUrlInput').value.trim();
       cur.type = detectType(cur.url);
       $item('#linkLabelInput').placeholder = `表示名（空なら「${displayLabel({ ...cur, label: '' })}」）`;
@@ -322,6 +351,7 @@ function setupEditRepeater() {
         if (up.length === 0) return;
         const publicUrl = await toPublicFileUrl(up[0].fileUrl);
         const cur = link();
+        if (!cur) return;
         cur.url = publicUrl;
         cur.type = 'file';
         cur.fileName = up[0].originalFileName || 'ファイル';
@@ -337,10 +367,6 @@ function setupEditRepeater() {
       }
     });
 
-    $item('#deleteSnsBtn').onClick(() => {
-      currentLinks = currentLinks.filter(x => x._key !== key);
-      renderEditRepeater();
-    });
   });
 }
 
