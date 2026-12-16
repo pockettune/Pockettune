@@ -33,9 +33,10 @@
 | アップロードボタン | `#linkFileUpload` | ファイルの種類「ドキュメント」、最大サイズ（例：10MB）、ボタン文字「ファイルを選ぶ」 |
 | テキスト | `#fileNameText` | ファイル名の表示用 |
 
-`#snsTypeDropdown` の選択肢に追加する（値は小文字）：
-`x`（X）、`spotify`、`applemusic`、`soundcloud`、`note`、`whatsapp`、`homepage`、`custom`（その他）
-※ 既存の `twitter` は消さない（古いデータが読めなくなる）。表示は「X」になる。
+**削除する部品**：`#snsTypeDropdown`（SNS の種類のドロップダウン）。
+SNS の種類は URL から自動で判断する（instagram.com → Instagram、x.com／twitter.com → X、youtube.com／youtu.be → YouTube、open.spotify.com → Spotify、music.apple.com → Apple Music、line.me／lin.ee → LINE など）。
+表示名が空のときのボタンの名前：SNS なら「Instagram」などのサービス名、それ以外は URL のドメイン（例：pockettunejp.com）、ファイルなら元のファイル名。
+※ 今までのデータ（type が instagram・twitter・homepage など）はそのまま読める。保存し直すと、種類は URL から判断した値に置き換わる（homepage は空欄の表示名がドメイン名になる）。
 
 ### フォントの選択肢（#fontSelector）
 値は `Noto Sans JP`、`yu-mincho`、`rodin-l`、`Aboreto` のまま。
@@ -71,7 +72,8 @@ Wix は「サイトで使っていないフォント」を読み込まない。
 ## 5. テスト（プレビューで、テスト用の会員で）
 - [ ] フォントを4つ切り替えて、名前と自己紹介の書体が変わる
 - [ ] 色見本をタップすると文字色が変わり、選んだ色に枠が付く。`#FF0000` の手入力でも変わる
-- [ ] リンクに表示名を付けると、公開ページのボタンにその名前が出る。空なら SNS 名が出る
+- [ ] リンクに表示名を付けると、公開ページのボタンにその名前が出る。空なら SNS 名（Instagram の URL なら「Instagram」）、SNS 以外はドメイン名が出る
+- [ ] ファイルをアップロードすると、表示名の欄に元のファイル名が入り、書き換えられる
 - [ ] 「ファイル」を選んで PDF をアップロード → 保存 → 公開ページのボタンで PDF が開く
 - [ ] リンクを途中の行から削除しても、ほかの行の内容がずれない
 - [ ] `javascript:alert(1)` や `abc` を URL に入れると保存できない

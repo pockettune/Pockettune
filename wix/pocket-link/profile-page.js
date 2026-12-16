@@ -5,6 +5,7 @@
 //  2. 文字色 → 色見本（カラースウォッチ）＋自由入力
 //  3. リンクに自分で名前（表示名）を付けられる
 //  4. リンクごとに「URL」か「ファイル」かを選べる
+//  5. SNS の種類は選ばせず、URL から自動で判断する（ドロップダウンなし）
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import wixData from 'wix-data';
@@ -51,6 +52,22 @@ const SNS_LABELS = {
   homepage:  'ホームページ',
   custom:    'リンク',
 };
+
+// URL のドメイン → SNS の種類（上から順に判定）
+const SNS_DOMAINS = [
+  ['instagram', ['instagram.com']],
+  ['x',         ['x.com', 'twitter.com']],
+  ['tiktok',    ['tiktok.com']],
+  ['youtube',   ['youtube.com', 'youtu.be']],
+  ['line',      ['line.me', 'lin.ee']],
+  ['facebook',  ['facebook.com', 'fb.com', 'fb.me']],
+  ['threads',   ['threads.net', 'threads.com']],
+  ['spotify',   ['spotify.com', 'spotify.link']],
+  ['applemusic',['music.apple.com']],
+  ['soundcloud',['soundcloud.com', 'on.soundcloud.com']],
+  ['note',      ['note.com']],
+  ['whatsapp',  ['wa.me', 'whatsapp.com']],
+];
 
 const MAX_LABEL = 20;   // 表示名の最大文字数
 const MAX_LINKS = 20;   // リンクの最大数
@@ -245,7 +262,6 @@ function setupEditRepeater() {
     const link = () => currentLinks.find(l => l._key === key);
     const l = link();
 
-    $item('#snsTypeDropdown').value = SNS_LABELS[l.type] ? l.type : 'custom';
     $item('#linkLabelInput').value  = l.label || '';
     $item('#linkLabelInput').placeholder = l.kind === 'file'
       ? 'ボタンに表示するファイル名'
@@ -256,10 +272,6 @@ function setupEditRepeater() {
     $item('#fileNameText').text     = l.kind === 'file' && l.fileName ? `📎 ${l.fileName}` : 'ファイル未選択';
     showKind($item, l.kind === 'file' ? 'file' : 'url');
 
-    $item('#snsTypeDropdown').onChange(() => {
-      link().type = $item('#snsTypeDropdown').value;
-      $item('#linkLabelInput').placeholder = `表示名（空なら「${displayLabel({ ...link(), label: '' })}」）`;
-    });
 
     $item('#linkLabelInput').onInput(() => {
       link().label = $item('#linkLabelInput').value.slice(0, MAX_LABEL);
@@ -280,7 +292,10 @@ function setupEditRepeater() {
     });
 
     $item('#snsUrlInput').onInput(() => {
-      link().url = $item('#snsUrlInput').value.trim();
+      const cur = link();
+      cur.url = $item('#snsUrlInput').value.trim();
+      cur.type = detectType(cur.url);
+      $item('#linkLabelInput').placeholder = `表示名（空なら「${displayLabel({ ...cur, label: '' })}」）`;
     });
 
     $item('#linkFileUpload').onChange(async () => {
@@ -292,6 +307,7 @@ function setupEditRepeater() {
         const publicUrl = await toPublicFileUrl(up[0].fileUrl);
         const cur = link();
         cur.url = publicUrl;
+        cur.type = 'file';
         cur.fileName = up[0].originalFileName || 'ファイル';
         $item('#fileNameText').text = `📎 ${cur.fileName}`;
         // 表示名が空なら、元のファイル名（拡張子なし）を入れておく。あとから自由に書き換えられる
@@ -357,7 +373,7 @@ async function saveProfile(profileId) {
       .filter(l => l.url && l.url.trim() !== '')
       .map(l => ({
         kind:  l.kind === 'file' ? 'file' : 'url',
-        type:  l.type || 'custom',
+        type:  l.kind === 'file' ? 'file' : detectType(l.url),
         label: (l.label || '').trim().slice(0, MAX_LABEL),
         url:   l.url.trim(),
         fileName: l.kind === 'file' ? (l.fileName || '') : '',
@@ -411,7 +427,25 @@ function parseLinks(raw) {
 function displayLabel(l) {
   if (l.label && l.label.trim()) return l.label.trim();
   if (l.kind === 'file') return l.fileName || 'ファイル';
-  return SNS_LABELS[l.type] || 'リンク';
+  const type = l.type && l.type !== 'custom' ? l.type : detectType(l.url);
+  if (SNS_LABELS[type] && type !== 'custom') return SNS_LABELS[type];
+  return hostOf(l.url) || 'リンク';
+}
+
+// URL から SNS の種類を判断する。分からなければ 'custom'
+function detectType(url) {
+  const host = hostOf(url);
+  if (!host) return 'custom';
+  for (const [type, domains] of SNS_DOMAINS) {
+    if (domains.some(d => host === d || host.endsWith('.' + d))) return type;
+  }
+  return 'custom';
+}
+
+// URL からドメイン（www. を除く）を取り出す
+function hostOf(url) {
+  const m = /^https?:\/\/([^\/?#:]+)/i.exec((url || '').trim());
+  return m ? m[1].toLowerCase().replace(/^www\./, '') : '';
 }
 
 function isSafeUrl(u) {
