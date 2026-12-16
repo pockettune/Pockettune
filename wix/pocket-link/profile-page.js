@@ -55,18 +55,18 @@ const SNS_LABELS = {
 
 // URL のドメイン → SNS の種類（上から順に判定）
 const SNS_DOMAINS = [
-  ['instagram', ['instagram.com']],
-  ['x',         ['x.com', 'twitter.com']],
-  ['tiktok',    ['tiktok.com']],
-  ['youtube',   ['youtube.com', 'youtu.be']],
-  ['line',      ['line.me', 'lin.ee']],
-  ['facebook',  ['facebook.com', 'fb.com', 'fb.me']],
-  ['threads',   ['threads.net', 'threads.com']],
-  ['spotify',   ['spotify.com', 'spotify.link']],
-  ['applemusic',['music.apple.com']],
-  ['soundcloud',['soundcloud.com', 'on.soundcloud.com']],
-  ['note',      ['note.com']],
-  ['whatsapp',  ['wa.me', 'whatsapp.com']],
+  { type: 'instagram', domains: ['instagram.com'] },
+  { type: 'x', domains: ['x.com', 'twitter.com'] },
+  { type: 'tiktok', domains: ['tiktok.com'] },
+  { type: 'youtube', domains: ['youtube.com', 'youtu.be'] },
+  { type: 'line', domains: ['line.me', 'lin.ee'] },
+  { type: 'facebook', domains: ['facebook.com', 'fb.com', 'fb.me'] },
+  { type: 'threads', domains: ['threads.net', 'threads.com'] },
+  { type: 'spotify', domains: ['spotify.com', 'spotify.link'] },
+  { type: 'applemusic', domains: ['music.apple.com'] },
+  { type: 'soundcloud', domains: ['soundcloud.com', 'on.soundcloud.com'] },
+  { type: 'note', domains: ['note.com'] },
+  { type: 'whatsapp', domains: ['wa.me', 'whatsapp.com'] },
 ];
 
 // 本人だけに見せる部品（editPanel の外に置いた場合も、本人以外には閉じておく）
@@ -273,7 +273,6 @@ function setupEditRepeater() {
     $item('#linkLabelInput').placeholder = l.kind === 'file'
       ? 'ボタンに表示するファイル名'
       : `表示名（空なら「${displayLabel({ ...l, label: '' })}」）`;
-    $item('#linkLabelInput').maxLength = MAX_LABEL;
     $item('#linkKindRadio').value   = l.kind === 'file' ? 'file' : 'url';
     $item('#snsUrlInput').value     = l.kind === 'file' ? '' : (l.url || '');
     $item('#fileNameText').text     = l.kind === 'file' && l.fileName ? `📎 ${l.fileName}` : 'ファイル未選択';
@@ -281,7 +280,7 @@ function setupEditRepeater() {
 
 
     $item('#linkLabelInput').onInput(() => {
-      link().label = $item('#linkLabelInput').value.slice(0, MAX_LABEL);
+      link().label = String($item('#linkLabelInput').value || '').substring(0, MAX_LABEL);
     });
 
     $item('#linkKindRadio').onChange(() => {
@@ -443,8 +442,9 @@ function displayLabel(l) {
 function detectType(url) {
   const host = hostOf(url);
   if (!host) return 'custom';
-  for (const [type, domains] of SNS_DOMAINS) {
-    if (domains.some(d => host === d || host.endsWith('.' + d))) return type;
+  for (const entry of SNS_DOMAINS) {
+    const hit = entry.domains.filter(d => host === d || host.endsWith('.' + d)).length > 0;
+    if (hit) return entry.type;
   }
   return 'custom';
 }
