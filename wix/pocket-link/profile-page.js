@@ -1,0 +1,437 @@
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Pocket Link プロフィールページ（/profiles/...）改良版
+// 2026-12-16
+//  1. フォントが反映されない → 文字を html で描画してフォントを付ける
+//  2. 文字色 → 色見本（カラースウォッチ）＋自由入力
+//  3. リンクに自分で名前（表示名）を付けられる
+//  4. リンクごとに「URL」か「ファイル」かを選べる
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+import wixData from 'wix-data';
+import { currentMember } from 'wix-members';
+import wixLocation from 'wix-location';
+import { toPublicFileUrl } from 'backend/pocketLink.web';
+
+// ─────────────────────────────────
+// 設定
+// ─────────────────────────────────
+
+// フォント：キー = #fontSelector の「値」、値 = CSS の font-family
+// ※ CSS 名は Wix の内部名と違うことがある。手順書の「フォント名の調べ方」で確認して書き換える
+const FONTS = {
+  'Noto Sans JP': "'noto sans jp', sans-serif",
+  'yu-mincho':    "yu-mincho, 'yu mincho', serif",
+  'rodin-l':      "rodin-l, sans-serif",
+  'Aboreto':      "aboreto, sans-serif",
+};
+const DEFAULT_FONT = 'Noto Sans JP';
+
+// 文字色の見本
+const COLORS = [
+  '#000000', '#FFFFFF', '#4A4A4A', '#E53935', '#FF7043', '#FBC02D',
+  '#43A047', '#00897B', '#1E88E5', '#3949AB', '#8E24AA', '#EC407A',
+];
+const DEFAULT_COLOR = '#000000';
+
+// SNS の種類（表示名を空にしたときに使う名前）
+const SNS_LABELS = {
+  instagram: 'Instagram',
+  twitter:   'X',
+  x:         'X',
+  tiktok:    'TikTok',
+  youtube:   'YouTube',
+  line:      'LINE',
+  facebook:  'Facebook',
+  threads:   'Threads',
+  spotify:   'Spotify',
+  applemusic:'Apple Music',
+  soundcloud:'SoundCloud',
+  note:      'note',
+  whatsapp:  'WhatsApp',
+  homepage:  'ホームページ',
+  custom:    'リンク',
+};
+
+const MAX_LABEL = 20;   // 表示名の最大文字数
+const MAX_LINKS = 20;   // リンクの最大数
+
+// ─────────────────────────────────
+// 状態
+// ─────────────────────────────────
+let currentLinks = [];   // 編集中のリンク
+let editing = { name: '', bio: '', font: DEFAULT_FONT, color: DEFAULT_COLOR };
+let baseClass = { name: '', bio: '' };  // エディタで付けた文字の大きさ（クラス）を保つ
+
+// ─────────────────────────────────
+// ページ読み込み
+// ─────────────────────────────────
+$w.onReady(async function () {
+  // エディタで設定した文字スタイル（font_X クラス）を覚えておく
+  baseClass.name = readClass($w('#displayName').html);
+  baseClass.bio  = readClass($w('#bio').html);
+
+  // リピーターは「データを入れる前に」onItemReady を登録する
+  $w('#snsRepeater').onItemReady(($item, itemData) => {
+    $item('#snsLinkBtn').label  = itemData.label;
+    $item('#snsLinkBtn').link   = itemData.url;
+    $item('#snsLinkBtn').target = '_blank';
+  });
+
+  const path = wixLocation.path;
+  const slug = path[path.length - 1];
+
+  const result = await wixData.query('Profiles').eq('slug', slug).limit(1).find();
+  if (result.items.length === 0) {
+    $w('#displayName').text = 'プロフィールが見つかりません';
+    return;
+  }
+  const profile = result.items[0];
+
+  editing = {
+    name:  profile.displayName || '',
+    bio:   profile.bio || '',
+    font:  FONTS[profile.fontFamily] ? profile.fontFamily : DEFAULT_FONT,
+    color: isColor(profile.fontColor) ? profile.fontColor : DEFAULT_COLOR,
+  };
+
+  renderProfile(profile);
+
+  try {
+    const member = await currentMember.getMember();
+    if (member && member._id === profile.userId) {
+      showEditPanel(profile);
+    }
+  } catch (e) {
+    // 未ログイン
+  }
+});
+
+// ─────────────────────────────────
+// 表示
+// ─────────────────────────────────
+function renderProfile(profile) {
+  renderTexts();
+
+  if (profile.profileImage) $w('#iconImage').src = profile.profileImage;
+
+  if (profile.bgImage) {
+    $w('#bgImageEl').src = profile.bgImage;
+    $w('#bgImageEl').show();
+  } else {
+    $w('#bgImageEl').hide();
+  }
+
+  renderLinks(parseLinks(profile.snsLinks));
+}
+
+// 名前と自己紹介を、フォントと色を付けて描画する
+function renderTexts() {
+  const css = `font-family:${FONTS[editing.font]};color:${editing.color};`;
+  $w('#displayName').html = toHtml(editing.name || '名前未設定', css, baseClass.name);
+  $w('#bio').html         = toHtml(editing.bio, css, baseClass.bio);
+}
+
+function renderLinks(links) {
+  const shown = links.filter(l => isSafeUrl(l.url));
+  if (shown.length === 0) {
+    $w('#snsRepeater').data = [];
+    $w('#snsRepeater').collapse();
+    return;
+  }
+  $w('#snsRepeater').data = shown.map((l, i) => ({
+    _id:   `v${i}`,
+    label: displayLabel(l),
+    url:   l.url,
+  }));
+  $w('#snsRepeater').expand();
+}
+
+// ─────────────────────────────────
+// 編集パネル（本人のみ）
+// ─────────────────────────────────
+function showEditPanel(profile) {
+  $w('#editPanel').expand();
+
+  $w('#inputName').value      = editing.name;
+  $w('#inputBio').value       = editing.bio;
+  $w('#fontSelector').value   = editing.font;
+  $w('#inputFontColor').value = editing.color;
+
+  if (profile.bgImage) {
+    $w('#bgPreview').src = profile.bgImage;
+    $w('#bgPreview').show();
+  }
+
+  // ── 画像のアップロード（今までと同じ） ──
+  $w('#iconUpload').onChange(async () => {
+    try {
+      const up = await $w('#iconUpload').uploadFiles();
+      if (up.length > 0) $w('#iconImage').src = up[0].fileUrl;
+    } catch (e) { console.error('アイコンアップロードエラー:', e); }
+  });
+
+  $w('#bgImageUpload').onChange(async () => {
+    try {
+      const up = await $w('#bgImageUpload').uploadFiles();
+      if (up.length > 0) {
+        const url = up[0].fileUrl;
+        $w('#bgImageEl').src = url;
+        $w('#bgImageEl').show();
+        $w('#bgPreview').src = url;
+        $w('#bgPreview').show();
+      }
+    } catch (e) { console.error('背景画像アップロードエラー:', e); }
+  });
+
+  // ── 名前・自己紹介・フォントのリアルタイムプレビュー ──
+  $w('#inputName').onInput(() => { editing.name = $w('#inputName').value; renderTexts(); });
+  $w('#inputBio').onInput(()  => { editing.bio  = $w('#inputBio').value;  renderTexts(); });
+
+  $w('#fontSelector').onChange(() => {
+    const f = $w('#fontSelector').value;
+    if (FONTS[f]) { editing.font = f; renderTexts(); }
+  });
+
+  // ── 文字色：見本をタップ、または #RRGGBB を入力 ──
+  setupColorSwatches();
+  $w('#inputFontColor').onInput(() => {
+    const c = $w('#inputFontColor').value.trim();
+    if (isColor(c)) { setColor(c); }
+  });
+
+  // ── リンクの編集 ──
+  currentLinks = parseLinks(profile.snsLinks).map(l => ({ ...l, _key: newKey() }));
+  setupEditRepeater();
+  renderEditRepeater();
+
+  $w('#addSnsBtn').onClick(() => {
+    if (currentLinks.length >= MAX_LINKS) return;
+    currentLinks.push({ _key: newKey(), kind: 'url', type: 'custom', label: '', url: '', fileName: '' });
+    renderEditRepeater();
+  });
+
+  $w('#saveMsg').hide();
+  $w('#saveBtn').onClick(() => saveProfile(profile._id));
+}
+
+// ── 色見本 ──
+function setupColorSwatches() {
+  $w('#colorRepeater').onItemReady(($item, itemData) => {
+    $item('#colorSwatch').style.backgroundColor = itemData.color;
+    markSwatch($item, itemData.color === editing.color);
+    $item('#colorSwatch').onClick(() => setColor(itemData.color));
+  });
+  $w('#colorRepeater').data = COLORS.map((c, i) => ({ _id: `c${i}`, color: c }));
+}
+
+function setColor(c) {
+  editing.color = c.toUpperCase();
+  $w('#inputFontColor').value = editing.color;
+  renderTexts();
+  $w('#colorRepeater').forEachItem(($item, itemData) => {
+    markSwatch($item, itemData.color === editing.color);
+  });
+}
+
+function markSwatch($item, selected) {
+  $item('#colorSwatch').style.borderColor = selected ? '#FF4081' : '#CCCCCC';
+  $item('#colorSwatch').style.borderWidth = selected ? '3px' : '1px';
+}
+
+// ── リンク編集用リピーター ──
+function setupEditRepeater() {
+  $w('#editSnsRepeater').onItemReady(($item, itemData) => {
+    const key = itemData._id;
+    const link = () => currentLinks.find(l => l._key === key);
+    const l = link();
+
+    $item('#snsTypeDropdown').value = SNS_LABELS[l.type] ? l.type : 'custom';
+    $item('#linkLabelInput').value  = l.label || '';
+    $item('#linkLabelInput').placeholder = `表示名（空なら「${displayLabel({ ...l, label: '' })}」）`;
+    $item('#linkLabelInput').maxLength = MAX_LABEL;
+    $item('#linkKindRadio').value   = l.kind === 'file' ? 'file' : 'url';
+    $item('#snsUrlInput').value     = l.kind === 'file' ? '' : (l.url || '');
+    $item('#fileNameText').text     = l.kind === 'file' && l.fileName ? `📎 ${l.fileName}` : 'ファイル未選択';
+    showKind($item, l.kind === 'file' ? 'file' : 'url');
+
+    $item('#snsTypeDropdown').onChange(() => {
+      link().type = $item('#snsTypeDropdown').value;
+      $item('#linkLabelInput').placeholder = `表示名（空なら「${displayLabel({ ...link(), label: '' })}」）`;
+    });
+
+    $item('#linkLabelInput').onInput(() => {
+      link().label = $item('#linkLabelInput').value.slice(0, MAX_LABEL);
+    });
+
+    $item('#linkKindRadio').onChange(() => {
+      const kind = $item('#linkKindRadio').value;
+      const cur = link();
+      cur.kind = kind;
+      cur.url = '';
+      cur.fileName = '';
+      $item('#snsUrlInput').value = '';
+      $item('#fileNameText').text = 'ファイル未選択';
+      showKind($item, kind);
+    });
+
+    $item('#snsUrlInput').onInput(() => {
+      link().url = $item('#snsUrlInput').value.trim();
+    });
+
+    $item('#linkFileUpload').onChange(async () => {
+      if ($item('#linkFileUpload').value.length === 0) return;
+      $item('#fileNameText').text = 'アップロード中…';
+      try {
+        const up = await $item('#linkFileUpload').uploadFiles();
+        if (up.length === 0) return;
+        const publicUrl = await toPublicFileUrl(up[0].fileUrl);
+        const cur = link();
+        cur.url = publicUrl;
+        cur.fileName = up[0].originalFileName || 'ファイル';
+        $item('#fileNameText').text = `📎 ${cur.fileName}`;
+      } catch (e) {
+        console.error('ファイルアップロードエラー:', e);
+        $item('#fileNameText').text = '❌ アップロードに失敗しました';
+      }
+    });
+
+    $item('#deleteSnsBtn').onClick(() => {
+      currentLinks = currentLinks.filter(x => x._key !== key);
+      renderEditRepeater();
+    });
+  });
+}
+
+function renderEditRepeater() {
+  // _id を行ごとに固定（削除しても他の行の入力がずれないようにする）
+  $w('#editSnsRepeater').data = currentLinks.map(l => ({ _id: l._key }));
+  if (currentLinks.length >= MAX_LINKS) $w('#addSnsBtn').disable();
+  else $w('#addSnsBtn').enable();
+}
+
+function showKind($item, kind) {
+  if (kind === 'file') {
+    $item('#snsUrlInput').collapse();
+    $item('#linkFileUpload').expand();
+    $item('#fileNameText').expand();
+  } else {
+    $item('#linkFileUpload').collapse();
+    $item('#fileNameText').collapse();
+    $item('#snsUrlInput').expand();
+  }
+}
+
+// ─────────────────────────────────
+// 保存
+// ─────────────────────────────────
+async function saveProfile(profileId) {
+  $w('#saveBtn').disable();
+  $w('#saveMsg').hide();
+
+  try {
+    const member  = await currentMember.getMember();
+    const current = await wixData.get('Profiles', profileId);
+    if (!member || member._id !== current.userId) {
+      throw new Error('権限エラー');
+    }
+
+    // 不正な URL を弾く（http/https のみ）
+    const bad = currentLinks.filter(l => l.url && !isSafeUrl(l.url));
+    if (bad.length > 0) {
+      showMsg('❌ URL は https:// から始まる形で入力してください。');
+      $w('#saveBtn').enable();
+      return;
+    }
+
+    const links = currentLinks
+      .filter(l => l.url && l.url.trim() !== '')
+      .map(l => ({
+        kind:  l.kind === 'file' ? 'file' : 'url',
+        type:  l.type || 'custom',
+        label: (l.label || '').trim().slice(0, MAX_LABEL),
+        url:   l.url.trim(),
+        fileName: l.kind === 'file' ? (l.fileName || '') : '',
+      }));
+
+    await wixData.update('Profiles', {
+      ...current,                          // ほかの項目を消さない
+      displayName:  editing.name,
+      bio:          editing.bio,
+      bgImage:      $w('#bgImageEl').src,
+      fontFamily:   editing.font,
+      fontColor:    editing.color,
+      profileImage: $w('#iconImage').src,
+      snsLinks:     JSON.stringify(links),
+    });
+
+    renderLinks(links);
+    showMsg('✅ 保存しました！');
+  } catch (error) {
+    console.error('保存エラー:', error);
+    showMsg('❌ 保存に失敗しました。再度お試しください。');
+  }
+
+  $w('#saveBtn').enable();
+}
+
+function showMsg(text) {
+  $w('#saveMsg').text = text;
+  $w('#saveMsg').show();
+  setTimeout(() => $w('#saveMsg').hide(), 3000);
+}
+
+// ─────────────────────────────────
+// ユーティリティ
+// ─────────────────────────────────
+function parseLinks(raw) {
+  let arr = [];
+  try { arr = typeof raw === 'string' ? JSON.parse(raw) : (raw || []); }
+  catch (e) { arr = []; }
+  if (!Array.isArray(arr)) return [];
+  // 古い形式 { type, url } もそのまま読める
+  return arr.map(l => ({
+    kind:  l.kind === 'file' ? 'file' : 'url',
+    type:  l.type || 'custom',
+    label: l.label || '',
+    url:   l.url || '',
+    fileName: l.fileName || '',
+  }));
+}
+
+function displayLabel(l) {
+  if (l.label && l.label.trim()) return l.label.trim();
+  if (l.kind === 'file') return l.fileName || 'ファイル';
+  return SNS_LABELS[l.type] || 'リンク';
+}
+
+function isSafeUrl(u) {
+  return typeof u === 'string' && /^https?:\/\/[^\s]+$/i.test(u.trim());
+}
+
+function isColor(c) {
+  return typeof c === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c);
+}
+
+function newKey() {
+  return 'k' + Math.random().toString(36).slice(2, 10);
+}
+
+function readClass(html) {
+  const m = /class="([^"]*)"/.exec(html || '');
+  return m ? m[1] : '';
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function toHtml(text, css, cls) {
+  const body = escapeHtml(text).replace(/\n/g, '<br>');
+  const c = cls ? ` class="${cls}"` : '';
+  return `<p${c}><span style="${css}">${body}</span></p>`;
+}
