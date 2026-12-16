@@ -18,15 +18,15 @@ import { toPublicFileUrl } from 'backend/pocketLink.web';
 // ─────────────────────────────────
 
 // フォント：キー = #fontSelector の選択肢の「値」、値 = CSS の font-family
-// （2026-12-16 にプレビューのコンソールで Wix 内の名前を確認済み）
-const JP_FALLBACK = "'ms gothic','ヒラギノ角ゴ pro w3','hiragino kaku gothic pro',osaka,sans-serif";
+// 日本語は Google Fonts を使う（サイトの「カスタムコード」で <head> に読み込む。README 参照）
+// Wix の日本語フォントは、あとからコードで入れた文字の分を読み込まないため
 const FONTS = {
-  'default':      '',                                   // エディタで設定したフォントのまま
-  'cookhand':     `cookhand,${JP_FALLBACK}`,            // クックハンド
-  'mincho':       'ot-pal-mincho-stdn,serif',           // 明朝体
-  'cinemaletter': 'ot-pcinemaletter-stdn,sans-serif',   // シネマレター
-  'rodin-l':      `rodin-light,${JP_FALLBACK}`,         // ロダンL
-  'Aboreto':      'aboreto,sans-serif',                 // Aboreto
+  'default':      '',                                      // エディタで設定したフォントのまま
+  'cookhand':     "'Klee One', 'Zen Kaku Gothic New', sans-serif",   // 手書き風
+  'mincho':       "'Shippori Mincho', serif",              // 明朝
+  'cinemaletter': "'Yusei Magic', sans-serif",             // マーカー手書き風
+  'rodin-l':      "'Zen Kaku Gothic New', sans-serif",     // 細めのゴシック
+  'Aboreto':      "'Aboreto', 'Zen Kaku Gothic New', sans-serif",    // 英字（日本語はゴシックで表示）
 };
 // 以前のデータに入っている値 → 新しい値
 const FONT_ALIASES = {
