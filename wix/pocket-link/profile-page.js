@@ -69,6 +69,9 @@ const SNS_DOMAINS = [
   ['whatsapp',  ['wa.me', 'whatsapp.com']],
 ];
 
+// 本人だけに見せる部品（editPanel の外に置いた場合も、本人以外には閉じておく）
+const EDIT_ONLY = ['#editSnsRepeater', '#colorRepeater', '#addSnsBtn', '#saveBtn', '#saveMsg'];
+
 const MAX_LABEL = 20;   // 表示名の最大文字数
 const MAX_LINKS = 20;   // リンクの最大数
 
@@ -83,6 +86,9 @@ let baseClass = { name: '', bio: '' };  // エディタで付けた文字の大�
 // ページ読み込み
 // ─────────────────────────────────
 $w.onReady(async function () {
+  // 編集用の部品は、本人と分かるまで閉じておく
+  EDIT_ONLY.forEach(id => { try { $w(id).collapse(); } catch (e) { /* 部品がなければ無視 */ } });
+
   // エディタで設定した文字スタイル（font_X クラス）を覚えておく
   baseClass.name = readClass($w('#displayName').html);
   baseClass.bio  = readClass($w('#bio').html);
@@ -168,6 +174,7 @@ function renderLinks(links) {
 // ─────────────────────────────────
 function showEditPanel(profile) {
   $w('#editPanel').expand();
+  EDIT_ONLY.forEach(id => { try { $w(id).expand(); } catch (e) { /* 部品がなければ無視 */ } });
 
   $w('#inputName').value      = editing.name;
   $w('#inputBio').value       = editing.bio;
