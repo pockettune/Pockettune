@@ -88,6 +88,7 @@ const MAX_LINKS = 20;   // リンクの最大数
 // 状態
 // ─────────────────────────────────
 let currentLinks = [];   // 編集中のリンク
+let renderCount = 0;     // 公開用リピーターを描き直した回数（_id を毎回変えるため）
 let editing = { name: '', bio: '', font: DEFAULT_FONT, color: DEFAULT_COLOR };
 let baseHtml = { name: '', bio: '' };  // エディタで作った文字の html（大きさ・太さなどをそのまま使う）
 
@@ -171,8 +172,10 @@ function renderLinks(links) {
     $w('#snsRepeater').collapse();
     return;
   }
+  // 毎回ちがう _id にする。同じ _id のままだと、Wix は行を描き直さず古い内容が残るため
+  renderCount += 1;
   $w('#snsRepeater').data = shown.map((l, i) => ({
-    _id:   `v${i}`,
+    _id:   `v${renderCount}-${i}`,
     label: displayLabel(l),
     url:   l.url,
   }));
