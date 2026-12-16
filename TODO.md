@@ -68,8 +68,12 @@
 2026-12-16 時点：CMS の Profiles に 9 件。ページは /profiles/(ID)。うち 5 件は登録しただけで中身が空（自己紹介・画像・リンクなし）。
 
 - [ ] 登録できる SNS の種類を増やす（今：instagram・tiktok・twitter・line・whatsapp・homepage）。候補：YouTube、Threads、Spotify、Apple Music、SoundCloud、note、Facebook、BOOTH、BASE、自由リンク
-- [ ] リンク集の文字を増やす（リンクごとに表示名を付けられるようにする）
-- [ ] 「twitter」の表示を「X」にする
+- [x] リンク集の文字を増やす（リンクごとに表示名を付けられるようにする）
+- [x] 「twitter」の表示を「X」にする
+- [x] フォント選択が効かない不具合を直す（Google Fonts をカスタムコードで読み込み、.html で表示）。2026-12-16 本番公開で確認
+- [x] 文字色を選べるようにする／表示名を自由に付けられるようにする／URL かファイルかを選べるようにする／SNS選択のドロップダウンを外す（2026-12-16 公開）
+- [ ] 公開した Pocket Link の残りの確認（`wix/pocket-link/README.md` の「5. テスト」：色・表示名・ファイル・削除・危険な URL・古いデータ・本人以外）
+- [ ] ファイルの種類と最大サイズを決め、利用規約に「アップロードしたファイル」の注意を追記する
 - [ ] 空のプロフィール 5 件の原因を確認する（作成画面がわかりにくい、途中で離脱している、など）。初回に入力を案内する
 - [ ] CMS のフィールド名のずれを直す（フィールド名 frontFamily ⇔ データは fontFamily、フィールド名 instagram ⇔ データは snsLinks）
 - [ ] 使われていないテンプレートのページとコレクション（Items、Items1、/blank、/blank-2）を消すか決める
