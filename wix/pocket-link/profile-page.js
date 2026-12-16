@@ -17,15 +17,23 @@ import { toPublicFileUrl } from 'backend/pocketLink.web';
 // 設定
 // ─────────────────────────────────
 
-// フォント：キー = #fontSelector の「値」、値 = CSS の font-family
-// ※ CSS 名は Wix の内部名と違うことがある。手順書の「フォント名の調べ方」で確認して書き換える
+// フォント：キー = #fontSelector の選択肢の「値」、値 = CSS の font-family
+// （2026-12-16 にプレビューのコンソールで Wix 内の名前を確認済み）
+const JP_FALLBACK = "'ms gothic','ヒラギノ角ゴ pro w3','hiragino kaku gothic pro',osaka,sans-serif";
 const FONTS = {
-  'Noto Sans JP': "'noto sans jp', sans-serif",
-  'yu-mincho':    "yu-mincho, 'yu mincho', serif",
-  'rodin-l':      "rodin-l, sans-serif",
-  'Aboreto':      "aboreto, sans-serif",
+  'default':      '',                                   // エディタで設定したフォントのまま
+  'cookhand':     `cookhand,${JP_FALLBACK}`,            // クックハンド
+  'mincho':       'ot-pal-mincho-stdn,serif',           // 明朝体
+  'cinemaletter': 'ot-pcinemaletter-stdn,sans-serif',   // シネマレター
+  'rodin-l':      `rodin-light,${JP_FALLBACK}`,         // ロダンL
+  'Aboreto':      'aboreto,sans-serif',                 // Aboreto
 };
-const DEFAULT_FONT = 'Noto Sans JP';
+// 以前のデータに入っている値 → 新しい値
+const FONT_ALIASES = {
+  'Noto Sans JP': 'default',
+  'yu-mincho':    'mincho',
+};
+const DEFAULT_FONT = 'default';
 
 // 文字色の見本
 const COLORS = [
@@ -80,7 +88,7 @@ const MAX_LINKS = 20;   // リンクの最大数
 // ─────────────────────────────────
 let currentLinks = [];   // 編集中のリンク
 let editing = { name: '', bio: '', font: DEFAULT_FONT, color: DEFAULT_COLOR };
-let baseClass = { name: '', bio: '' };  // エディタで付けた文字の大きさ（クラス）を保つ
+let baseAttrs = { name: '', bio: '' };  // エディタで付けた文字の大きさなど（<p> の class と style）を保つ
 
 // ─────────────────────────────────
 // ページ読み込み
@@ -90,8 +98,8 @@ $w.onReady(async function () {
   EDIT_ONLY.forEach(id => { try { $w(id).collapse(); } catch (e) { /* 部品がなければ無視 */ } });
 
   // エディタで設定した文字スタイル（font_X クラス）を覚えておく
-  baseClass.name = readClass($w('#displayName').html);
-  baseClass.bio  = readClass($w('#bio').html);
+  baseAttrs.name = readPAttrs($w('#displayName').html);
+  baseAttrs.bio  = readPAttrs($w('#bio').html);
 
   // リピーターは「データを入れる前に」onItemReady を登録する
   $w('#snsRepeater').onItemReady(($item, itemData) => {
@@ -113,7 +121,7 @@ $w.onReady(async function () {
   editing = {
     name:  profile.displayName || '',
     bio:   profile.bio || '',
-    font:  FONTS[profile.fontFamily] ? profile.fontFamily : DEFAULT_FONT,
+    font:  normalizeFont(profile.fontFamily),
     color: isColor(profile.fontColor) ? profile.fontColor : DEFAULT_COLOR,
   };
 
@@ -149,9 +157,10 @@ function renderProfile(profile) {
 
 // 名前と自己紹介を、フォントと色を付けて描画する
 function renderTexts() {
-  const css = `font-family:${FONTS[editing.font]};color:${editing.color};`;
-  $w('#displayName').html = toHtml(editing.name || '名前未設定', css, baseClass.name);
-  $w('#bio').html         = toHtml(editing.bio, css, baseClass.bio);
+  const family = FONTS[editing.font];
+  const css = (family ? `font-family:${family};` : '') + `color:${editing.color};`;
+  $w('#displayName').html = toHtml(editing.name || '名前未設定', css, baseAttrs.name);
+  $w('#bio').html         = toHtml(editing.bio, css, baseAttrs.bio);
 }
 
 function renderLinks(links) {
@@ -213,7 +222,7 @@ function showEditPanel(profile) {
 
   $w('#fontSelector').onChange(() => {
     const f = $w('#fontSelector').value;
-    if (FONTS[f]) { editing.font = f; renderTexts(); }
+    if (f in FONTS) { editing.font = f; renderTexts(); }
   });
 
   // ── 文字色：見本をタップ、または #RRGGBB を入力 ──
@@ -467,9 +476,21 @@ function newKey() {
   return 'k' + Math.random().toString(36).slice(2, 10);
 }
 
-function readClass(html) {
-  const m = /class="([^"]*)"/.exec(html || '');
-  return m ? m[1] : '';
+// 最初の <p> の class と style をそのまま取り出す（文字の大きさなどを保つため）
+function readPAttrs(html) {
+  const m = /<p\b([^>]*)>/i.exec(html || '');
+  if (!m) return '';
+  const attrs = [];
+  const cls = /class="([^"]*)"/.exec(m[1]);
+  const sty = /style="([^"]*)"/.exec(m[1]);
+  if (cls) attrs.push(`class="${cls[1]}"`);
+  if (sty) attrs.push(`style="${sty[1]}"`);
+  return attrs.join(' ');
+}
+
+function normalizeFont(v) {
+  const f = FONT_ALIASES[v] || v;
+  return f in FONTS ? f : DEFAULT_FONT;
 }
 
 function escapeHtml(s) {
@@ -481,8 +502,8 @@ function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 
-function toHtml(text, css, cls) {
+function toHtml(text, css, attrs) {
   const body = escapeHtml(text).replace(/\n/g, '<br>');
-  const c = cls ? ` class="${cls}"` : '';
-  return `<p${c}><span style="${css}">${body}</span></p>`;
+  const a = attrs ? ` ${attrs}` : '';
+  return `<p${a}><span style="${css}">${body}</span></p>`;
 }
