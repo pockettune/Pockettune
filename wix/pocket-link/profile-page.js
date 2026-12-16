@@ -403,6 +403,9 @@ async function saveProfile(profileId) {
       throw new Error('権限エラー');
     }
 
+    // https:// が抜けている URL（facebook.com/... など）は補う
+    currentLinks.forEach(l => { if (l.kind !== 'file') l.url = normalizeUrl(l.url); });
+
     // 不正な URL を弾く（http/https のみ）
     const bad = currentLinks.filter(l => l.url && !isSafeUrl(l.url));
     if (bad.length > 0) {
@@ -461,9 +464,20 @@ function parseLinks(raw) {
     kind:  l.kind === 'file' ? 'file' : 'url',
     type:  l.type || 'custom',
     label: l.label || '',
-    url:   l.url || '',
+    url:   normalizeUrl(l.url),
     fileName: l.fileName || '',
   }));
+}
+
+// 「facebook.com/○○」「www.facebook.com/○○」のように https:// がない URL に https:// を付ける
+// （javascript: などはそのまま返し、isSafeUrl で弾く）
+function normalizeUrl(u) {
+  const t = String(u || '').trim();
+  if (!t) return '';
+  if (/^https?:\/\//i.test(t)) return t;
+  if (/^\/\//.test(t)) return 'https:' + t;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([\/?#]|$)/i.test(t)) return 'https://' + t;
+  return t;
 }
 
 function displayLabel(l) {
