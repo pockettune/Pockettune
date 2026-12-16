@@ -8,8 +8,8 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import wixData from 'wix-data';
-import { currentMember } from 'wix-members';
-import wixLocation from 'wix-location';
+import { currentMember } from 'wix-members-frontend';
+import wixLocation from 'wix-location-frontend';
 import { toPublicFileUrl } from 'backend/pocketLink.web';
 
 // ─────────────────────────────────
