@@ -105,9 +105,13 @@ $w.onReady(async function () {
 
   // リピーターは「データを入れる前に」onItemReady を登録する
   $w('#snsRepeater').onItemReady(($item, itemData) => {
-    $item('#snsLinkBtn').label  = itemData.label;
-    $item('#snsLinkBtn').link   = itemData.url;
-    $item('#snsLinkBtn').target = '_blank';
+    const btn = $item('#snsLinkBtn');
+    safe(`リンクボタン「${itemData.label}」の名前`, () => { btn.label = itemData.label; });
+    safe(`リンクボタン「${itemData.label}」のリンク先`, () => {
+      btn.link   = itemData.url;
+      btn.target = '_blank';
+    });
+    safe(`リンクボタン「${itemData.label}」の表示`, () => { btn.expand(); btn.show(); });
   });
 
   const path = wixLocation.path;
