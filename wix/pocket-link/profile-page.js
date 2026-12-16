@@ -247,7 +247,9 @@ function setupEditRepeater() {
 
     $item('#snsTypeDropdown').value = SNS_LABELS[l.type] ? l.type : 'custom';
     $item('#linkLabelInput').value  = l.label || '';
-    $item('#linkLabelInput').placeholder = `表示名（空なら「${displayLabel({ ...l, label: '' })}」）`;
+    $item('#linkLabelInput').placeholder = l.kind === 'file'
+      ? 'ボタンに表示するファイル名'
+      : `表示名（空なら「${displayLabel({ ...l, label: '' })}」）`;
     $item('#linkLabelInput').maxLength = MAX_LABEL;
     $item('#linkKindRadio').value   = l.kind === 'file' ? 'file' : 'url';
     $item('#snsUrlInput').value     = l.kind === 'file' ? '' : (l.url || '');
@@ -272,6 +274,9 @@ function setupEditRepeater() {
       $item('#snsUrlInput').value = '';
       $item('#fileNameText').text = 'ファイル未選択';
       showKind($item, kind);
+      $item('#linkLabelInput').placeholder = kind === 'file'
+        ? 'ボタンに表示するファイル名'
+        : `表示名（空なら「${displayLabel({ ...cur, label: '' })}」）`;
     });
 
     $item('#snsUrlInput').onInput(() => {
@@ -289,6 +294,11 @@ function setupEditRepeater() {
         cur.url = publicUrl;
         cur.fileName = up[0].originalFileName || 'ファイル';
         $item('#fileNameText').text = `📎 ${cur.fileName}`;
+        // 表示名が空なら、元のファイル名（拡張子なし）を入れておく。あとから自由に書き換えられる
+        if (!cur.label || !cur.label.trim()) {
+          cur.label = cur.fileName.replace(/\.[^.]+$/, '').slice(0, MAX_LABEL);
+          $item('#linkLabelInput').value = cur.label;
+        }
       } catch (e) {
         console.error('ファイルアップロードエラー:', e);
         $item('#fileNameText').text = '❌ アップロードに失敗しました';
