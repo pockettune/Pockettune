@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Noto Sans JP", "IPAPGothic", sans-serif; color: #1f2430; font-size: 10.5pt; line-height: 1.6; }
+.page { width: 210mm; height: 297mm; padding: 16mm 16mm 14mm; position: relative; page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+header { border-bottom: 3px solid #1f2430; padding-bottom: 6mm; margin-bottom: 5.5mm; display: flex; justify-content: space-between; align-items: flex-end; }
+.brand { font-size: 9pt; letter-spacing: .2em; color: #6b7280; font-weight: 500; }
+h1 { font-size: 24pt; font-weight: 900; letter-spacing: .02em; line-height: 1.3; }
+.date { background: #1f2430; color: #fff; padding: 2.5mm 5mm; border-radius: 2mm; font-weight: 700; font-size: 11pt; white-space: nowrap; }
+h2 { font-size: 13pt; font-weight: 700; margin: 0 0 3.5mm; padding-left: 3mm; border-left: 5px solid #e8743b; }
+section { margin-bottom: 5.5mm; }
+table { width: 100%; border-collapse: collapse; }
+th { background: #f3f4f6; font-size: 9pt; font-weight: 500; color: #4b5563; text-align: left; padding: 2.2mm 3mm; border-bottom: 1px solid #d1d5db; }
+td { padding: 2.2mm 3mm; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.old { color: #6b7280; text-decoration: line-through; }
+.arrow { color: #9ca3af; text-align: center; width: 8mm; }
+.new { font-size: 14pt; font-weight: 700; }
+.tax { font-size: 8pt; color: #6b7280; font-weight: 400; }
+.pill { display: inline-block; font-size: 8pt; font-weight: 700; padding: .5mm 2.5mm; border-radius: 10mm; }
+.up { background: #fdeee6; color: #b4501f; }
+.same { background: #eef2f7; color: #4b5563; }
+.newtag { background: #e8743b; color: #fff; margin-left: 1.5mm; }
+.pname { font-weight: 700; }
+.psub { font-size: 8.5pt; color: #6b7280; }
+.set { margin-top: 4mm; border: 2px solid #e8743b; border-radius: 3mm; padding: 5mm 6mm; display: flex; justify-content: space-between; align-items: center; background: #fffaf6; }
+.set .label { font-size: 9pt; font-weight: 700; color: #e8743b; letter-spacing: .1em; }
+.set .title { font-size: 14pt; font-weight: 700; margin: 1mm 0; }
+.set .desc { font-size: 9pt; color: #4b5563; }
+.set .price { text-align: right; }
+.set .big { font-size: 26pt; font-weight: 900; line-height: 1.1; }
+.set .free { display: inline-block; background: #1f2430; color: #fff; font-size: 9pt; font-weight: 700; padding: .8mm 3mm; border-radius: 1mm; margin-top: 1.5mm; }
+.set .sum { font-size: 9pt; color: #6b7280; margin-top: 1mm; }
+ol.reasons { list-style: none; counter-reset: r; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+ol.reasons li { counter-increment: r; background: #f8f9fb; border-radius: 2mm; padding: 3mm 4mm 3mm 12mm; position: relative; font-size: 10pt; }
+ol.reasons li::before { content: counter(r); position: absolute; left: 3.5mm; top: 3.3mm; width: 6mm; height: 6mm; border-radius: 50%; background: #1f2430; color: #fff; font-size: 9pt; font-weight: 700; text-align: center; line-height: 6mm; }
+ol.reasons li b { display: block; font-weight: 700; margin-bottom: .5mm; }
+ol.reasons li span { font-size: 8.8pt; color: #4b5563; }
+ol.reasons li.wide { grid-column: 1 / -1; }
+.ship { display: flex; gap: 4mm; align-items: center; margin-top: 2mm; font-size: 9pt; }
+.ship .box { flex: 1; border-radius: 2mm; padding: 3mm 4mm; }
+.ship .bad { background: #f3f4f6; color: #4b5563; }
+.ship .good { background: #fdeee6; color: #7a3412; font-weight: 500; }
+footer { position: absolute; left: 16mm; right: 16mm; bottom: 9mm; font-size: 8pt; color: #9ca3af; display: flex; justify-content: space-between; border-top: 1px solid #e5e7eb; padding-top: 2.5mm; }
+.internal { display: inline-block; background: #fef3c7; color: #92400e; font-size: 9pt; font-weight: 700; padding: 1mm 3mm; border-radius: 1mm; margin-bottom: 3mm; }
+.check li { list-style: none; padding: 3.5mm 0 3.5mm 9mm; border-bottom: 1px solid #e5e7eb; position: relative; }
+.check li::before { content: ""; position: absolute; left: 0; top: 4.6mm; width: 4.5mm; height: 4.5mm; border: 1.5px solid #6b7280; border-radius: 1mm; }
+.check li b { display: block; }
+.check li span { font-size: 9pt; color: #4b5563; }
+</style></head><body>
+
+<div class="page">
+  <header>
+    <div><div class="brand">POCKET TUNE</div><h1>価格改定のお知らせ</h1></div>
+    <div class="date">2026年12月25日〜</div>
+  </header>
+
+  <section>
+    <h2>新しい価格</h2>
+    <table>
+      <thead><tr><th>商品</th><th class="num">今の価格</th><th></th><th class="num">新しい価格</th><th class="num">変更</th></tr></thead>
+      <tbody>
+        <tr><td><div class="pname">Pocket Tag</div><div class="psub">既製品</div></td>
+          <td class="num old">¥880</td><td class="arrow">→</td>
+          <td class="num new">¥1,100<span class="tax">（税込）</span></td><td class="num"><span class="pill up">+25%</span></td></tr>
+        <tr><td><div class="pname">Pocket Tag</div><div class="psub">オーダーメイド</div></td>
+          <td class="num old">¥1,100</td><td class="arrow">→</td>
+          <td class="num new">¥1,375<span class="tax">（税込）</span></td><td class="num"><span class="pill up">+25%</span></td></tr>
+        <tr><td><div class="pname">ライター</div><div class="psub">既製品</div></td>
+          <td class="num old">¥1,000</td><td class="arrow">→</td>
+          <td class="num new">¥1,500<span class="tax">（税込）</span></td><td class="num"><span class="pill up">+50%</span></td></tr>
+        <tr><td><div class="pname">ライター<span class="pill newtag">NEW</span></div><div class="psub">オーダーメイド</div></td>
+          <td class="num">―</td><td class="arrow"></td>
+          <td class="num new">¥2,000</td><td class="num"><span class="pill up">新商品</span></td></tr>
+        <tr><td><div class="pname">Pocket Tune</div><div class="psub">オーダーメイド</div></td>
+          <td class="num">¥2,000</td><td class="arrow">→</td>
+          <td class="num new">¥2,000</td><td class="num"><span class="pill same">据え置き</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="set">
+      <div>
+        <div class="label">NEW ・ オーダーメイドセット</div>
+        <div class="title">Pocket Tag ＋ Pocket Tune</div>
+        <div class="desc">オーダーメイドの Pocket Tag と Pocket Tune を、まとめてお得に。</div>
+      </div>
+      <div class="price">
+        <div class="big">¥2,800</div>
+        <div class="sum">単品の合計 ¥3,375（¥1,375 ＋ ¥2,000）</div>
+        <div class="free">送料無料</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>改定の理由</h2>
+    <ol class="reasons">
+      <li><b>1個あたりの粗利益が少なすぎる</b><span>売れても、手元に利益が残りませんでした。</span></li>
+      <li><b>他社の半分にも満たない価格</b><span>NFC 入りキーホルダーは ¥2,500 前後が多く、改定後もその半分以下です。</span></li>
+      <li class="wide"><b>Pocket Tag を2個買っても、送料無料（¥2,000以上）に届かない</b>
+        <div class="ship"><div class="box bad">今：¥880 × 2 ＝ ¥1,760　→ 送料がかかる</div><div class="box good">改定後：¥1,100 × 2 ＝ ¥2,200　→ 送料無料</div></div></li>
+      <li><b>まとめ買いで値下げすると割に合わない</b><span>数を増やして価格を下げても、作業時間に対して売上が見合いません。</span></li>
+      <li><b>必要な経費をまかなえない</b><span>サイトの運営費・広告費・その他の経費の支払いに足りませんでした。</span></li>
+    </ol>
+  </section>
+
+  <footer><span>Pocket Tune 価格改定（2026年12月25日〜）</span><span>1 / 2</span></footer>
+</div>
+
+<div class="page">
+  <header>
+    <div><div class="brand">POCKET TUNE</div><h1>公開前の確認事項</h1></div>
+    <div class="date">社内用</div>
+  </header>
+  <div class="internal">このページは社内用です。お客様には1ページ目だけをお見せください。</div>
+  <ul class="check">
+    <li><b>セットの「通常価格」</b><span>メモでは ¥3,175 だが、単品の合計は ¥1,375 ＋ ¥2,000 ＝ ¥3,375。1ページ目は ¥3,375 で作成した。</span></li>
+    <li><b>税込かどうか</b><span>ライター（今 ¥1,000・オーダーメイド ¥2,000）、Pocket Tune ¥2,000、セット ¥2,800 が税込か確認し、商品ページに税込で書く。</span></li>
+    <li><b>サイトのセール表示を外す</b><span>Pocket Tune ¥1,000、Pocket Tag logo design ¥660 のセール表示を外し、新しい価格だけにする（期間のない二重価格の解消。TODO.md 参照）。</span></li>
+    <li><b>FAQ のまとめ買い（ロット）価格を直す</b><span>今は Pocket Tag 10〜49個が ¥1,100 で、新しい1個の価格と同じ。1個の価格より安くなるようにする。</span></li>
+    <li><b>特定商取引法に基づく表記</b><span>「通常価格」を新しい価格に合わせる。</span></li>
+    <li><b>お客様へのお知らせ</b><span>Instagram・サイトでの告知。12月24日までの注文を旧価格で受けるかを決める。</span></li>
+  </ul>
+  <footer><span>Pocket Tune 価格改定（2026年12月25日〜）</span><span>2 / 2</span></footer>
+</div>
+</body></html>
