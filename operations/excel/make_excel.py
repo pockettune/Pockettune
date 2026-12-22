@@ -123,38 +123,44 @@ for r in range(9, HOL_END + 1):
     for c in (1, 2):
         cfg.cell(row=r, column=c).fill = INPUT_FILL; cfg.cell(row=r, column=c).border = BORDER
 cfg.column_dimensions['A'].width = 58; cfg.column_dimensions['B'].width = 22; cfg.column_dimensions['C'].width = 70
+cfg['E3'] = '担当者一覧（ここに名前を入れると「注文一覧」の担当者で選べる）'; cfg['E3'].font = Font(name=FONT, bold=True)
+cfg['E4'] = '担当者'; cfg['E4'].font = Font(name=FONT, bold=True, color='FFFFFF'); cfg['E4'].fill = HEAD_FILL
+for r in range(5, 25):
+    cfg.cell(row=r, column=5).fill = INPUT_FILL; cfg.cell(row=r, column=5).border = BORDER
+cfg.column_dimensions['E'].width = 20
 HOL = f'設定!$A$9:$A${HOL_END}'
 
 cols = ['注文日（入金確認日）', '注文番号', 'お客様名', '販売経路', '商品', 'タイプ・色', '数量', '金額（税込・送料込み）',
-        '入稿日（画像受領日）', '状態', '発送期限（社内目標）', '残り営業日（マイナス＝遅れ）', '発送日', '配送方法', '追跡番号', '入金確認', 'メモ']
-header(ws, 1, cols, [13, 12, 16, 12, 18, 16, 7, 14, 14, 11, 14, 13, 12, 14, 18, 10, 30])
+        '入稿日（画像受領日）', '状態', '担当者', '発送期限（社内目標）', '残り営業日（マイナス＝遅れ）', '発送日', '配送方法', '追跡番号', '入金確認', 'メモ']
+header(ws, 1, cols, [13, 12, 16, 12, 18, 16, 7, 14, 14, 11, 12, 14, 13, 12, 14, 18, 10, 30])
 R1, R2 = 2, N + 1
-style_range(ws, R1, R2, 1, 17, INPUT_FILL)
-for c in (11, 12):
+style_range(ws, R1, R2, 1, 18, INPUT_FILL)
+for c in (12, 13):
     style_range(ws, R1, R2, c, c, CALC_FILL)
-for c in (1, 9, 11, 13):
+for c in (1, 9, 12, 14):
     style_range(ws, R1, R2, c, c, None, DATE)
 style_range(ws, R1, R2, 8, 8, None, YEN)
 for r in range(R1, R2 + 1):
     # オーダーメイド：入稿日から／既製品（Pocket Tag）：注文日から
-    ws.cell(row=r, column=11, value=(
+    ws.cell(row=r, column=12, value=(
         f'=IF(I{r}<>"",WORKDAY(I{r},設定!$B$4,{HOL}),'
         f'IF(AND(A{r}<>"",LEFT(E{r},10)="Pocket Tag"),WORKDAY(A{r},設定!$B$5,{HOL}),""))'))
     # 期限前：今日から期限までの営業日（今日を除く）／期限後：遅れた営業日をマイナスで
-    ws.cell(row=r, column=12, value=(
-        f'=IF(OR(K{r}="",M{r}<>"",J{r}="発送済み",J{r}="キャンセル"),"",'
-        f'IF(K{r}>=TODAY(),NETWORKDAYS(TODAY(),K{r},{HOL})-1,-(NETWORKDAYS(K{r},TODAY(),{HOL})-1)))'))
+    ws.cell(row=r, column=13, value=(
+        f'=IF(OR(L{r}="",N{r}<>"",J{r}="発送済み",J{r}="キャンセル"),"",'
+        f'IF(L{r}>=TODAY(),NETWORKDAYS(TODAY(),L{r},{HOL})-1,-(NETWORKDAYS(L{r},TODAY(),{HOL})-1)))'))
 dv_list(ws, '"入稿待ち,制作中,発送準備,発送済み,キャンセル"', f'J{R1}:J{R2}')
 dv_list(ws, '"Pocket Tune（CDジャケット）,Pocket Tune（ゲームパッケージ）,Pocket Tune（フォトアルバム）,Pocket Tag（logo design）,その他"', f'E{R1}:E{R2}')
 dv_list(ws, '"Wixサイト,POP UP SHOP,委託・卸,法人・団体,Instagram DM,その他"', f'D{R1}:D{R2}')
-dv_list(ws, '"クリックポスト,宅急便コンパクト,レターパック,手渡し,その他"', f'N{R1}:N{R2}')
-dv_list(ws, '"済み,未"', f'P{R1}:P{R2}')
+dv_list(ws, '"クリックポスト,宅急便コンパクト,レターパック,手渡し,その他"', f'O{R1}:O{R2}')
+dv_list(ws, '"済み,未"', f'Q{R1}:Q{R2}')
+dv_list(ws, f'=設定!$E$5:$E$24', f'K{R1}:K{R2}', '担当者は「設定」シートの担当者一覧から選ぶ')
 red = PatternFill('solid', fgColor='F8CBAD')
 yellow = PatternFill('solid', fgColor='FFE699')
 green = PatternFill('solid', fgColor='D9EAD3')
-ws.conditional_formatting.add(f'A{R1}:Q{R2}', FormulaRule(formula=[f'OR($J{R1}="発送済み",$M{R1}<>"")'], fill=green, stopIfTrue=True))
-ws.conditional_formatting.add(f'A{R1}:Q{R2}', FormulaRule(formula=[f'AND(ISNUMBER($K{R1}),$J{R1}<>"キャンセル",$K{R1}<TODAY())'], fill=red, stopIfTrue=True))
-ws.conditional_formatting.add(f'A{R1}:Q{R2}', FormulaRule(formula=[f'AND(ISNUMBER($L{R1}),$L{R1}<=2)'], fill=yellow))
+ws.conditional_formatting.add(f'A{R1}:R{R2}', FormulaRule(formula=[f'OR($J{R1}="発送済み",$N{R1}<>"")'], fill=green, stopIfTrue=True))
+ws.conditional_formatting.add(f'A{R1}:R{R2}', FormulaRule(formula=[f'AND(ISNUMBER($L{R1}),$J{R1}<>"キャンセル",$L{R1}<TODAY())'], fill=red, stopIfTrue=True))
+ws.conditional_formatting.add(f'A{R1}:R{R2}', FormulaRule(formula=[f'AND(ISNUMBER($M{R1}),$M{R1}<=2)'], fill=yellow))
 
 s = wb.create_sheet('集計')
 title(s, '注文の集計', '「注文一覧」から自動で数えます。1行＝1商品なので、件数は「行数」です。年を変えると月ごとの数字が変わります。')
@@ -167,7 +173,20 @@ for i, st in enumerate(['入稿待ち', '制作中', '発送準備', '発送済�
     s.cell(row=i, column=1, value=st)
     s.cell(row=i, column=2, value=f'=COUNTIF(注文一覧!$J:$J,A{i})')
 s['A13'] = '発送期限を過ぎて未発送'
-s['B13'] = f'=COUNTIFS(注文一覧!$L$2:$L${R2},"<0")'
+s['B13'] = f'=COUNTIFS(注文一覧!$M$2:$M${R2},"<0")'
+s['F6'] = '担当者'; s['G6'] = '未発送の行数'; s['H6'] = 'うち期限切れ'
+for i in range(20):
+    r = 7 + i
+    s.cell(row=r, column=6, value=f'=IF(設定!E{5+i}="","",設定!E{5+i})')
+    s.cell(row=r, column=7, value=f'=IF(F{r}="","",COUNTIFS(注文一覧!$K$2:$K${R2},F{r},注文一覧!$J$2:$J${R2},"<>発送済み",注文一覧!$J$2:$J${R2},"<>キャンセル",注文一覧!$A$2:$A${R2},"<>"))')
+    s.cell(row=r, column=8, value=f'=IF(F{r}="","",COUNTIFS(注文一覧!$K$2:$K${R2},F{r},注文一覧!$M$2:$M${R2},"<0"))')
+for r in range(6, 27):
+    for c in (6, 7, 8):
+        cell = s.cell(row=r, column=c); cell.border = BORDER; cell.font = Font(name=FONT, size=10, bold=(r == 6))
+        if r > 6 and c > 6: cell.fill = CALC_FILL
+s.cell(row=27, column=6, value='担当者が空欄の未発送').font = Font(name=FONT, size=10)
+s.cell(row=27, column=7, value=f'=SUMPRODUCT((注文一覧!$K$2:$K${R2}="")*(注文一覧!$A$2:$A${R2}<>"")*(注文一覧!$J$2:$J${R2}<>"発送済み")*(注文一覧!$J$2:$J${R2}<>"キャンセル"))').fill = CALC_FILL
+s.column_dimensions['F'].width = 22; s.column_dimensions['G'].width = 14; s.column_dimensions['H'].width = 14
 s['A15'] = '月'; s['B15'] = '行数'; s['C15'] = '販売数'; s['D15'] = '売上（税込・キャンセル除く）'
 for m in range(1, 13):
     r = 15 + m
@@ -200,6 +219,7 @@ howto(wb, [
     '1. 注文が入ったら「注文一覧」に1行追加する。1行＝1商品。Tune と Tag を一緒に買った注文は、同じ注文番号で2行にする（集計の数は「行数」になる）。',
     '2. 金額は、お客様が払った総額（税込・送料込み）を1行目に入れ、同じ注文の2行目以降は商品代だけにするなど、決めたやり方でそろえる。',
     '3. オーダーメイドは、画像を受け取った日を「入稿日」に入れる。既製品（Pocket Tag）は注文日（入金確認日）から期限を計算する。',
+    '   「担当者」には、その注文を作る・送る人を選ぶ。名前は「設定」シートの担当者一覧に入れておく。「集計」で担当者ごとの未発送の数が見られる。',
     '4. 「状態」を 入稿待ち → 制作中 → 発送準備 → 発送済み と変えていく。発送したら発送日と追跡番号を入れる。',
     '5. 行の色：赤＝発送期限を過ぎている／黄＝期限まで2営業日以内／緑＝発送済み。',
     '6. 「集計」シートで、状態ごとの行数と月ごとの売上が見られる。',
